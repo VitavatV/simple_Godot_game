@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Board Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Segoe UI', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%);
+            height: 100vh;
+        }
+
+        #lobby {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 25px;
+            padding: 70px 100px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border: 4px solid #6EBE49;
+            text-align: center;
+            z-index: 100;
+        }
+
+        #lobby h1 {
+            color: #6EBE49;
+            font-size: 56px;
+            margin-bottom: 45px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        #lobby input {
+            width: 100%;
+            padding: 22px 30px;
+            font-size: 24px;
+            border: 3px solid #6EBE49;
+            border-radius: 15px;
+            background: white;
+            color: #000000;
+            margin-bottom: 40px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        #lobby input:focus {
+            border-color: #5AAE39;
+            box-shadow: 0 0 15px rgba(110, 190, 73, 0.4);
+        }
+
+        #lobby input::placeholder {
+            color: #868589;
+        }
+
+        #lobby button,
+        .green-button {
+            width: 100%;
+            padding: 22px 30px;
+            font-size: 26px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #6EBE49 0%, #5AAE39 100%);
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(110, 190, 73, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #lobby button:hover,
+        .green-button:hover {
+            background: linear-gradient(135deg, #5AAE39 0%, #4A9E29 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(110, 190, 73, 0.5);
+        }
+
+        #lobby button:active,
+        .green-button:active {
+            transform: translateY(-1px);
+        }
+
+        #gameContainer {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #ui {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            color: #000000;
+            z-index: 10;
+            background: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            border: 3px solid #6EBE49;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        #ui h2 {
+            margin: 0 0 18px 0;
+            font-size: 34px;
+            color: #6EBE49;
+            font-weight: bold;
+        }
+
+        #ui p {
+            margin: 10px 0;
+            font-size: 22px;
+            color: #000000;
+            font-weight: 500;
+        }
+
+        #ui .stat-value {
+            color: #6EBE49;
+            font-weight: bold;
+        }
+
+        #instructions {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #000000;
+            background: white;
+            padding: 20px 45px;
+            border-radius: 15px;
+            font-size: 22px;
+            text-align: center;
+            border: 3px solid #6EBE49;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            font-weight: 600;
+        }
+
+        #questionModal {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 25px;
+            padding: 60px 80px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.25);
+            border: 4px solid #6EBE49;
+            text-align: center;
+            z-index: 1000;
+            min-width: 600px;
+            max-width: 800px;
+        }
+
+        #questionModal h2 {
+            color: #6EBE49;
+            font-size: 40px;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+
+        #questionText {
+            color: #000000;
+            font-size: 32px;
+            margin-bottom: 50px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        #questionButtons {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        #questionButtons button {
+            padding: 25px 70px;
+            font-size: 28px;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: none;
+        }
+
+        #yesButton {
+            background: linear-gradient(135deg, #6EBE49 0%, #5AAE39 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(110, 190, 73, 0.4);
+        }
+
+        #yesButton:hover {
+            background: linear-gradient(135deg, #5AAE39 0%, #4A9E29 100%);
+            box-shadow: 0 8px 25px rgba(110, 190, 73, 0.5);
+            transform: translateY(-3px);
+        }
+
+        #noButton {
+            background: linear-gradient(135deg, #FFB3D9 0%, #FF9AC7 100%);
+            color: #000000;
+            box-shadow: 0 5px 20px rgba(255, 179, 217, 0.4);
+        }
+
+        #noButton:hover {
+            background: linear-gradient(135deg, #FF9AC7 0%, #FF81B5 100%);
+            box-shadow: 0 8px 25px rgba(255, 179, 217, 0.5);
+            transform: translateY(-3px);
+        }
+
+        #winScreen {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 25px;
+            padding: 70px 100px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.25);
+            border: 5px solid #FFD700;
+            text-align: center;
+            z-index: 1000;
+        }
+
+        #winScreen h1 {
+            color: #FFD700;
+            font-size: 72px;
+            margin-bottom: 30px;
+            animation: pulse 1.5s ease-in-out infinite;
+            font-weight: bold;
+        }
+
+        #winScreen p {
+            color: #6EBE49;
+            font-size: 38px;
+            margin-bottom: 50px;
+            font-weight: 600;
+        }
+
+        #winScreen button {
+            padding: 22px 60px;
+            font-size: 26px;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        #muteButton {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            z-index: 100;
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            background: white;
+            border: 3px solid #6EBE49;
+            color: #6EBE49;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        #muteButton:hover {
+            background: #f0f0f0;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Lobby Screen -->
+    <div id="lobby">
+        <h1>🤖 ROBOT GAME 🤖</h1>
+        <input type="text" id="playerName" placeholder="Enter Your Name" maxlength="20">
+        <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- Game Container -->
+    <div id="gameContainer">
+        <div id="ui">
+            <h2 id="playerNameDisplay"></h2>
+            <p>Position: <span class="stat-value" id="position">0</span> / 31</p>
+            <p>Last Roll: <span class="stat-value" id="lastRoll">-</span></p>
+            <p>Correct Streak: <span class="stat-value" id="streak">0</span></p>
+        </div>
+        <div id="instructions">
+            Answer questions to progress! Correct = 2 dice, Wrong = 1 die
+        </div>
+        <button id="muteButton" onclick="toggleMute()">🔊</button>
+    </div>
+
+    <!-- Question Modal -->
+    <div id="questionModal">
+        <h2>❓ Question ❓</h2>
+        <p id="questionText"></p>
+        <div id="questionButtons">
+            <button id="yesButton" onclick="answerQuestion('yes')">YES</button>
+            <button id="noButton" onclick="answerQuestion('no')">NO</button>
+        </div>
+    </div>
+
+    <!-- Win Screen -->
+    <div id="winScreen">
+        <h1>🏆 WINNER! 🏆</h1>
+        <p id="winnerName"></p>
+        <button class="green-button" onclick="returnToLobby()">Return to Lobby</button>
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // Questions Database (from CSV)
+        const questionsData = `question,choice,answer
+Is the sun a star?,yes/no,yes
+Do fish live in water?,yes/no,yes
+Can birds fly?,yes/no,yes
+Is the sky blue during the day?,yes/no,yes
+Do dogs have four legs?,yes/no,yes
+Is ice cream cold?,yes/no,yes
+Can a cat bark?,yes/no,no
+Is a tomato a vegetable?,yes/no,no
+Do elephants have trunks?,yes/no,yes
+Is the moon made of cheese?,yes/no,no
+Can penguins fly?,yes/no,no
+Is water wet?,yes/no,yes
+Do plants need sunlight to grow?,yes/no,yes
+Is a whale a fish?,yes/no,no
+Can you breathe underwater without help?,yes/no,no
+Is snow cold?,yes/no,yes
+Do spiders have six legs?,yes/no,no
+Is a triangle a shape?,yes/no,yes
+Can horses swim?,yes/no,yes
+Is the ocean salty?,yes/no,yes
+Do bees make honey?,yes/no,yes
+Is a carrot orange?,yes/no,yes
+Can a fish walk on land?,yes/no,no
+Is the Earth flat?,yes/no,no
+Do trees have roots?,yes/no,yes
+Is chocolate a fruit?,yes/no,no
+Can you see stars during the day?,yes/no,no
+Is a banana yellow when ripe?,yes/no,yes
+Do butterflies start as caterpillars?,yes/no,yes
+Is fire hot?,yes/no,yes
+Can a cow lay eggs?,yes/no,no
+Is a square a circle?,yes/no,no
+Do all birds build nests?,yes/no,no
+Is rain water falling from clouds?,yes/no,yes
+Can a human fly without help?,yes/no,no
+Is a strawberry red?,yes/no,yes
+Do frogs live in water and on land?,yes/no,yes
+Is the grass green?,yes/no,yes
+Can you drink milk?,yes/no,yes
+Is a rainbow colorful?,yes/no,yes
+Do snakes have legs?,yes/no,no
+Is pizza a type of food?,yes/no,yes
+Can rocks grow?,yes/no,no
+Is summer warmer than winter?,yes/no,yes
+Do owls sleep at night?,yes/no,no
+Is a circle round?,yes/no,yes
+Can a bat see in the dark?,yes/no,yes
+Is an apple a fruit?,yes/no,yes
+Do chickens lay eggs?,yes/no,yes
+Is the North Pole cold?,yes/no,yes`;
+
+        // Game State
+        let playerName = '';
+        let currentPosition = 0;
+        let streak = 0;
+        let scene, camera, renderer, robot, dice1, dice2;
+        let isDiceRolling = false;
+        let isMoving = false;
+        let positions = [];
+        let questions = [];
+        let usedQuestions = [];
+        let currentQuestion = null;
+        let audioContext;
+        let isMuted = false;
+
+        // Parse questions
+        function loadQuestions() {
+            const lines = questionsData.trim().split('\n');
+            for (let i = 1; i < lines.length; i++) {
+                const parts = lines[i].split(',');
+                if (parts.length === 3) {
+                    questions.push({
+                        question: parts[0],
+                        answer: parts[2].trim()
+                    });
+                }
+            }
+        }
+
+        // Audio System
+        function initAudio() {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSound(type) {
+            if (isMuted || !audioContext) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            switch (type) {
+                case 'correct':
+                    oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                    oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                    break;
+                case 'incorrect':
+                    oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.15);
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                    break;
+                case 'dice':
+                    oscillator.frequency.setValueAtTime(100, audioContext.currentTime);
+                    oscillator.type = 'square';
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                    break;
+                case 'move':
+                    oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+                    oscillator.type = 'triangle';
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.15);
+                    break;
+                case 'win':
+                    const notes = [523.25, 587.33, 659.25, 783.99];
+                    notes.forEach((freq, i) => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.frequency.setValueAtTime(freq, audioContext.currentTime + i * 0.15);
+                        gain.gain.setValueAtTime(0.3, audioContext.currentTime + i * 0.15);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.15 + 0.3);
+                        osc.start(audioContext.currentTime + i * 0.15);
+                        osc.stop(audioContext.currentTime + i * 0.15 + 0.3);
+                    });
+                    break;
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('muteButton').textContent = isMuted ? '🔇' : '🔊';
+        }
+
+        // Start Game
+        function startGame() {
+            const nameInput = document.getElementById('playerName');
+            playerName = nameInput.value.trim();
+
+            if (!playerName) {
+                alert('Please enter your name!');
+                return;
+            }
+
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('muteButton').style.display = 'block';
+            document.getElementById('playerNameDisplay').textContent = playerName;
+
+            loadQuestions();
+            initAudio();
+            initGame();
+
+            // Start with first question
+            setTimeout(() => showQuestion(), 1000);
+        }
+
+        // Initialize Three.js Game
+        function initGame() {
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB); // Sky blue
+            scene.fog = new THREE.Fog(0x87CEEB, 80, 150);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(
+                60,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                1000
+            );
+            camera.position.set(0, 40, 50);
+            camera.lookAt(0, 0, 0);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            document.getElementById('gameContainer').appendChild(renderer.domElement);
+
+            // Lighting - Daylight simulation
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
+            directionalLight.position.set(20, 40, 20);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            directionalLight.shadow.camera.left = -50;
+            directionalLight.shadow.camera.right = 50;
+            directionalLight.shadow.camera.top = 50;
+            directionalLight.shadow.camera.bottom = -50;
+            scene.add(directionalLight);
+
+            // Ground - Grass green
+            const groundGeometry = new THREE.PlaneGeometry(120, 120);
+            const groundMaterial = new THREE.MeshStandardMaterial({
+                color: 0x6EBE49,
+                roughness: 0.8,
+                metalness: 0.1
+            });
+            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Create board positions (32 positions in rounded square)
+            createBoardPositions();
+
+            // Create Manufacturing Facility
+            createManufacturingFacility();
+
+            // Create Background Buildings
+            createBackgroundBuildings();
+
+            // Create Trees
+            createTrees();
+
+            // Create Robot
+            createRobot();
+
+            // Create Dice (centered)
+            createDice();
+
+            // Window resize handler
+            window.addEventListener('resize', onWindowResize);
+
+            // Animation loop
+            animate();
+        }
+
+        // Create 32 positions in perfect circle
+        function createBoardPositions() {
+            const pastelColors = [0xFFB3D9, 0xA8D8EA, 0xFFF4A3, 0xC5B4E3]; // Pink, Blue, Yellow, Purple
+            const radius = 28;
+            const totalPositions = 32;
+
+            // Create positions in perfect circle with equal spacing
+            for (let i = 0; i < totalPositions; i++) {
+                // Perfect circle: equal angular spacing
+                const angle = (i / totalPositions) * Math.PI * 2;
+                const x = radius * Math.cos(angle);
+                const z = radius * Math.sin(angle);
+
+                // Position platform
+                const platformGeometry = new THREE.CylinderGeometry(1.5, 1.5, 0.5, 32);
+                const color = i === 0 ? 0x6EBE49 : (i === 31 ? 0xFFD700 : pastelColors[i % pastelColors.length]);
+                const platformMaterial = new THREE.MeshStandardMaterial({
+                    color: color,
+                    metalness: 0.3,
+                    roughness: 0.5
+                });
+                const platform = new THREE.Mesh(platformGeometry, platformMaterial);
+                platform.position.set(x, 0.25, z);
+                platform.castShadow = true;
+                platform.receiveShadow = true;
+                scene.add(platform);
+
+                // Store position for robot movement
+                positions.push({ x: x, y: 2, z: z });
+
+                // Position label
+                const label = i === 0 ? 'START' : (i === 31 ? 'GOAL' : i.toString());
+                createLabel(label, x, 1.3, z);
+            }
+        }
+
+        // Create Manufacturing Facility in center (enlarged 1.75x)
+        function createManufacturingFacility() {
+            const facility = new THREE.Group();
+
+            // Color scheme
+            const gray = 0x868589;
+            const green = 0x6EBE49;
+
+            // Robot Arm Base (enlarged)
+            const baseGeometry = new THREE.CylinderGeometry(1.75, 2.1, 3.5, 16);
+            const baseMaterial = new THREE.MeshStandardMaterial({
+                color: gray,
+                metalness: 0.6,
+                roughness: 0.4
+            });
+            const base = new THREE.Mesh(baseGeometry, baseMaterial);
+            base.position.set(0, 1.75, 0);
+            base.castShadow = true;
+            facility.add(base);
+
+            // Robot Arm - Lower segment (enlarged)
+            const lowerArmGeometry = new THREE.CylinderGeometry(0.7, 0.7, 7, 16);
+            const armMaterial = new THREE.MeshStandardMaterial({
+                color: green,
+                metalness: 0.5,
+                roughness: 0.5
+            });
+            const lowerArm = new THREE.Mesh(lowerArmGeometry, armMaterial);
+            lowerArm.position.set(0, 7, 0);
+            lowerArm.castShadow = true;
+            facility.add(lowerArm);
+
+            // Robot Arm - Upper segment (enlarged)
+            const upperArmGeometry = new THREE.CylinderGeometry(0.5, 0.5, 5.25, 16);
+            const upperArm = new THREE.Mesh(upperArmGeometry, armMaterial);
+            upperArm.position.set(0, 13, 0);
+            upperArm.rotation.z = Math.PI / 6;
+            upperArm.castShadow = true;
+            facility.add(upperArm);
+
+            // End Effector (gripper) - (enlarged)
+            const gripperGeometry = new THREE.BoxGeometry(1.4, 0.7, 1.4);
+            const gripperMaterial = new THREE.MeshStandardMaterial({
+                color: green,
+                metalness: 0.7,
+                roughness: 0.3
+            });
+            const gripper = new THREE.Mesh(gripperGeometry, gripperMaterial);
+            gripper.position.set(2.3, 15, 0);
+            gripper.castShadow = true;
+            facility.add(gripper);
+
+            // Conveyor Belt (enlarged)
+            const beltGeometry = new THREE.BoxGeometry(14, 0.5, 3.5);
+            const beltMaterial = new THREE.MeshStandardMaterial({
+                color: 0x3a3a3a,
+                roughness: 0.8
+            });
+            const belt = new THREE.Mesh(beltGeometry, beltMaterial);
+            belt.position.set(-7, 0.75, 8);
+            belt.castShadow = true;
+            belt.receiveShadow = true;
+            facility.add(belt);
+
+            // Belt rollers (enlarged)
+            const rollerGeometry = new THREE.CylinderGeometry(0.35, 0.35, 3.85, 16);
+            const rollerMaterial = new THREE.MeshStandardMaterial({
+                color: gray,
+                metalness: 0.8,
+                roughness: 0.2
+            });
+
+            const roller1 = new THREE.Mesh(rollerGeometry, rollerMaterial);
+            roller1.position.set(-14, 0.75, 8);
+            roller1.rotation.z = Math.PI / 2;
+            facility.add(roller1);
+
+            const roller2 = new THREE.Mesh(rollerGeometry, rollerMaterial.clone());
+            roller2.position.set(0, 0.75, 8);
+            roller2.rotation.z = Math.PI / 2;
+            facility.add(roller2);
+
+            // Storage Boxes/Crates (enlarged 1.75x)
+            const boxSizes = [
+                { w: 2.1, h: 2.1, d: 2.1, x: 7, y: 1.05, z: 8 },
+                { w: 1.75, h: 2.6, d: 1.75, x: 10, y: 1.3, z: 7 },
+                { w: 2.3, h: 1.75, d: 2.3, x: 7, y: 3.2, z: 8 }, // Stacked
+                { w: 1.6, h: 1.9, d: 1.6, x: 5, y: 0.95, z: 10 },
+                { w: 1.9, h: 2.45, d: 1.9, x: 10.5, y: 1.2, z: 10 }
+            ];
+
+            boxSizes.forEach((size, i) => {
+                const boxGeometry = new THREE.BoxGeometry(size.w, size.h, size.d);
+                const boxMaterial = new THREE.MeshStandardMaterial({
+                    color: i % 2 === 0 ? 0x8B6F47 : 0xA0826D,
+                    roughness: 0.9,
+                    metalness: 0.1
+                });
+                const box = new THREE.Mesh(boxGeometry, boxMaterial);
+                box.position.set(size.x, size.y, size.z);
+                box.castShadow = true;
+                box.receiveShadow = true;
+                facility.add(box);
+
+                // Add green accent stripe
+                const stripeGeometry = new THREE.BoxGeometry(size.w + 0.03, 0.26, size.d + 0.03);
+                const stripeMaterial = new THREE.MeshStandardMaterial({
+                    color: green
+                });
+                const stripe = new THREE.Mesh(stripeGeometry, stripeMaterial);
+                stripe.position.set(size.x, size.y, size.z);
+                facility.add(stripe);
+            });
+
+            scene.add(facility);
+        }
+
+        // Create Background Buildings
+        function createBackgroundBuildings() {
+            const buildingData = [
+                { x: -35, z: -50, w: 10, h: 25, d: 10, color: 0x4a4a5a },
+                { x: -10, z: -52, w: 8, h: 20, d: 8, color: 0x3a3a4a },
+                { x: 15, z: -51, w: 12, h: 30, d: 12, color: 0x5a5a6a },
+                { x: 40, z: -49, w: 9, h: 22, d: 9, color: 0x4a4a5a }
+            ];
+
+            buildingData.forEach(data => {
+                // Main building
+                const building = new THREE.Mesh(
+                    new THREE.BoxGeometry(data.w, data.h, data.d),
+                    new THREE.MeshStandardMaterial({
+                        color: data.color,
+                        roughness: 0.7,
+                        metalness: 0.3
+                    })
+                );
+                building.position.set(data.x, data.h / 2, data.z);
+                building.castShadow = true;
+                scene.add(building);
+
+                // Add windows (3 columns x 5 rows)
+                for (let row = 0; row < 5; row++) {
+                    for (let col = 0; col < 3; col++) {
+                        const window = new THREE.Mesh(
+                            new THREE.BoxGeometry(1.5, 2, 0.2),
+                            new THREE.MeshStandardMaterial({
+                                color: 0x6EBE49,
+                                emissive: 0x6EBE49,
+                                emissiveIntensity: 0.3
+                            })
+                        );
+                        window.position.set(
+                            data.x + (col - 1) * 3,
+                            row * 4 + 3,
+                            data.z + data.d / 2 + 0.1
+                        );
+                        scene.add(window);
+                    }
+                }
+            });
+        }
+
+        // Create Trees for natural background (left and right sides only)
+        function createTrees() {
+            const treePositions = [
+                // Left side
+                { x: -45, z: -30 }, { x: -45, z: -15 }, { x: -45, z: 0 }, { x: -45, z: 15 }, { x: -45, z: 30 },
+                // Right side
+                { x: 45, z: -30 }, { x: 45, z: -15 }, { x: 45, z: 0 }, { x: 45, z: 15 }, { x: 45, z: 30 }
+            ];
+
+            treePositions.forEach(pos => {
+                // Tree trunk
+                const trunkGeometry = new THREE.CylinderGeometry(0.5, 0.7, 6, 16);
+                const trunkMaterial = new THREE.MeshStandardMaterial({
+                    color: 0x8B4513,
+                    roughness: 0.9
+                });
+                const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+                trunk.position.set(pos.x, 3, pos.z);
+                trunk.castShadow = true;
+                scene.add(trunk);
+
+                // Tree foliage (rounded)
+                const foliageGeometry = new THREE.SphereGeometry(3, 16, 16);
+                const foliageMaterial = new THREE.MeshStandardMaterial({
+                    color: 0x4A9E29,
+                    roughness: 0.7
+                });
+                const foliage = new THREE.Mesh(foliageGeometry, foliageMaterial);
+                foliage.position.set(pos.x, 8, pos.z);
+                foliage.castShadow = true;
+                scene.add(foliage);
+            });
+        }
+
+        // Create Robot with green accents
+        function createRobot() {
+            robot = new THREE.Group();
+
+            // Body - Green and white
+            const bodyGeometry = new THREE.BoxGeometry(1.5, 2, 1, 8, 8, 8);
+            const bodyMaterial = new THREE.MeshStandardMaterial({
+                color: 0x6EBE49,
+                metalness: 0.4,
+                roughness: 0.6
+            });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.castShadow = true;
+            robot.add(body);
+
+            // Chest light - White
+            const chestLight = new THREE.Mesh(
+                new THREE.CircleGeometry(0.3, 32),
+                new THREE.MeshStandardMaterial({
+                    color: 0xFFFFFF
+                })
+            );
+            chestLight.position.set(0, 0.3, 0.51);
+            robot.add(chestLight);
+
+            // Head - White/Light gray
+            const headGeometry = new THREE.BoxGeometry(1.2, 1.2, 1.2, 8, 8, 8);
+            const headMaterial = new THREE.MeshStandardMaterial({
+                color: 0xEEEEEE,
+                metalness: 0.3,
+                roughness: 0.5
+            });
+            const head = new THREE.Mesh(headGeometry, headMaterial);
+            head.position.y = 1.6;
+            head.castShadow = true;
+            robot.add(head);
+
+            // Eyes - Green with enhanced glow
+            const eyeGeometry = new THREE.SphereGeometry(0.15, 16, 16);
+            const eyeMaterial = new THREE.MeshStandardMaterial({
+                color: 0x6EBE49,
+                emissive: 0x6EBE49,
+                emissiveIntensity: 0.8 // Enhanced for visibility
+            });
+
+            const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            leftEye.position.set(-0.3, 1.7, 0.6);
+            robot.add(leftEye);
+
+            const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            rightEye.position.set(0.3, 1.7, 0.6);
+            robot.add(rightEye);
+
+            // Arms - Green
+            const armGeometry = new THREE.CylinderGeometry(0.2, 0.2, 1.5, 16);
+            const armMaterial = new THREE.MeshStandardMaterial({
+                color: 0x6EBE49,
+                metalness: 0.4,
+                roughness: 0.6
+            });
+
+            const leftArm = new THREE.Mesh(armGeometry, armMaterial);
+            leftArm.position.set(-1, 0, 0);
+            leftArm.rotation.z = Math.PI / 6;
+            leftArm.castShadow = true;
+            robot.add(leftArm);
+
+            const rightArm = new THREE.Mesh(armGeometry, armMaterial);
+            rightArm.position.set(1, 0, 0);
+            rightArm.rotation.z = -Math.PI / 6;
+            rightArm.castShadow = true;
+            robot.add(rightArm);
+
+            // Legs - White
+            const legGeometry = new THREE.CylinderGeometry(0.25, 0.25, 1.5, 16);
+            const legMaterial = new THREE.MeshStandardMaterial({
+                color: 0xEEEEEE,
+                metalness: 0.3,
+                roughness: 0.6
+            });
+
+            const leftLeg = new THREE.Mesh(legGeometry, legMaterial);
+            leftLeg.position.set(-0.4, -1.75, 0);
+            leftLeg.castShadow = true;
+            robot.add(leftLeg);
+
+            const rightLeg = new THREE.Mesh(legGeometry, legMaterial);
+            rightLeg.position.set(0.4, -1.75, 0);
+            rightLeg.castShadow = true;
+            robot.add(rightLeg);
+
+            // Position robot at start
+            robot.position.set(positions[0].x, positions[0].y, positions[0].z);
+            scene.add(robot);
+        }
+
+        // Create Dice with proper face patterns
+        function createDice() {
+            const diceGeometry = new THREE.BoxGeometry(3, 3, 3, 8, 8, 8);
+            const diceMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFFFFFF,
+                metalness: 0.2,
+                roughness: 0.4,
+                emissive: 0x6EBE49,
+                emissiveIntensity: 0 // Will animate during roll
+            });
+
+            dice1 = new THREE.Mesh(diceGeometry, diceMaterial);
+            dice1.position.set(-2, 8, 0);
+            dice1.castShadow = true;
+            scene.add(dice1);
+
+            dice2 = new THREE.Mesh(diceGeometry, diceMaterial.clone());
+            dice2.position.set(2, 8, 0);
+            dice2.castShadow = true;
+            dice2.visible = false;
+            scene.add(dice2);
+
+            // Add proper dice dots for all faces
+            const dotGeometry = new THREE.SphereGeometry(0.3, 16, 16);
+            const dotMaterial = new THREE.MeshStandardMaterial({
+                color: 0x000000
+            });
+
+            [dice1, dice2].forEach(dice => {
+                // Face 1 (front, +Z): 1 dot
+                addDot(dice, 0, 0, 1.51, dotGeometry, dotMaterial);
+
+                // Face 2 (right, +X): 2 dots
+                addDot(dice, 1.51, 0.6, 0.6, dotGeometry, dotMaterial);
+                addDot(dice, 1.51, -0.6, -0.6, dotGeometry, dotMaterial);
+
+                // Face 3 (top, +Y): 3 dots
+                addDot(dice, -0.6, 1.51, -0.6, dotGeometry, dotMaterial);
+                addDot(dice, 0, 1.51, 0, dotGeometry, dotMaterial);
+                addDot(dice, 0.6, 1.51, 0.6, dotGeometry, dotMaterial);
+
+                // Face 4 (bottom, -Y): 4 dots
+                addDot(dice, -0.6, -1.51, -0.6, dotGeometry, dotMaterial);
+                addDot(dice, -0.6, -1.51, 0.6, dotGeometry, dotMaterial);
+                addDot(dice, 0.6, -1.51, -0.6, dotGeometry, dotMaterial);
+                addDot(dice, 0.6, -1.51, 0.6, dotGeometry, dotMaterial);
+
+                // Face 5 (left, -X): 5 dots
+                addDot(dice, -1.51, -0.6, -0.6, dotGeometry, dotMaterial);
+                addDot(dice, -1.51, -0.6, 0.6, dotGeometry, dotMaterial);
+                addDot(dice, -1.51, 0, 0, dotGeometry, dotMaterial);
+                addDot(dice, -1.51, 0.6, -0.6, dotGeometry, dotMaterial);
+                addDot(dice, -1.51, 0.6, 0.6, dotGeometry, dotMaterial);
+
+                // Face 6 (back, -Z): 6 dots
+                addDot(dice, -0.6, -0.6, -1.51, dotGeometry, dotMaterial);
+                addDot(dice, -0.6, 0, -1.51, dotGeometry, dotMaterial);
+                addDot(dice, -0.6, 0.6, -1.51, dotGeometry, dotMaterial);
+                addDot(dice, 0.6, -0.6, -1.51, dotGeometry, dotMaterial);
+                addDot(dice, 0.6, 0, -1.51, dotGeometry, dotMaterial);
+                addDot(dice, 0.6, 0.6, -1.51, dotGeometry, dotMaterial);
+            });
+        }
+
+        // Helper function to add dot to dice
+        function addDot(dice, x, y, z, geometry, material) {
+            const dot = new THREE.Mesh(geometry, material);
+            dot.position.set(x, y, z);
+            dice.add(dot);
+        }
+
+        // Create label
+        function createLabel(text, x, y, z) {
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = 256;
+            canvas.height = 128;
+
+            context.fillStyle = 'white';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+
+            context.strokeStyle = '#000000';
+            context.lineWidth = 4;
+            context.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+
+            context.font = 'bold 52px Arial';
+            context.fillStyle = '#000000';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText(text, canvas.width / 2, canvas.height / 2);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const material = new THREE.SpriteMaterial({ map: texture });
+            const sprite = new THREE.Sprite(material);
+            sprite.position.set(x, y, z);
+            sprite.scale.set(2.5, 1.25, 1);
+            scene.add(sprite);
+        }
+
+        // Show Question
+        function showQuestion() {
+            if (currentPosition >= 31) return;
+
+            // Get random unused question
+            let availableQuestions = questions.filter(q => !usedQuestions.includes(q));
+            if (availableQuestions.length === 0) {
+                usedQuestions = [];
+                availableQuestions = questions;
+            }
+
+            currentQuestion = availableQuestions[Math.floor(Math.random() * availableQuestions.length)];
+            usedQuestions.push(currentQuestion);
+
+            document.getElementById('questionText').textContent = currentQuestion.question;
+            document.getElementById('questionModal').style.display = 'block';
+        }
+
+        // Answer Question
+        function answerQuestion(answer) {
+            const correct = answer === currentQuestion.answer;
+
+            document.getElementById('questionModal').style.display = 'none';
+
+            if (correct) {
+                playSound('correct');
+                streak++;
+                document.getElementById('streak').textContent = streak;
+                rollDice(2);
+            } else {
+                playSound('incorrect');
+                streak = 0;
+                document.getElementById('streak').textContent = streak;
+                rollDice(1);
+            }
+        }
+
+        // Roll Dice
+        function rollDice(numDice) {
+            if (isDiceRolling || isMoving) return;
+
+            isDiceRolling = true;
+            playSound('dice');
+
+            dice1.visible = true;
+            dice2.visible = numDice === 2;
+
+            // Add green glow effect during rolling
+            dice1.material.emissiveIntensity = 0.6;
+            if (numDice === 2) {
+                dice2.material.emissiveIntensity = 0.6;
+            }
+
+            // Animate dice rolling
+            let rollCount = 0;
+            const rollInterval = setInterval(() => {
+                dice1.rotation.x += 0.3;
+                dice1.rotation.y += 0.3;
+                dice1.rotation.z += 0.3;
+
+                if (numDice === 2) {
+                    dice2.rotation.x += 0.35;
+                    dice2.rotation.y += 0.25;
+                    dice2.rotation.z += 0.32;
+                }
+
+                rollCount++;
+                if (rollCount > 30) {
+                    clearInterval(rollInterval);
+
+                    // Get random results
+                    const result1 = Math.floor(Math.random() * 6) + 1;
+                    const result2 = numDice === 2 ? Math.floor(Math.random() * 6) + 1 : 0;
+                    const total = result1 + result2;
+
+                    document.getElementById('lastRoll').textContent =
+                        numDice === 2 ? `${result1} + ${result2} = ${total}` : result1;
+
+                    // Fade glow effect
+                    setTimeout(() => {
+                        dice1.material.emissiveIntensity = 0;
+                        if (numDice === 2) {
+                            dice2.material.emissiveIntensity = 0;
+                        }
+                    }, 200);
+
+                    isDiceRolling = false;
+                    moveRobot(total);
+                }
+            }, 50);
+        }
+
+        // Move Robot
+        function moveRobot(steps) {
+            isMoving = true;
+
+            const targetPosition = Math.min(currentPosition + steps, 31);
+            const moveStep = () => {
+                if (currentPosition < targetPosition) {
+                    currentPosition++;
+                    playSound('move');
+
+                    // Animate movement
+                    const target = positions[currentPosition];
+                    const startPos = { ...robot.position };
+                    let progress = 0;
+
+                    const moveInterval = setInterval(() => {
+                        progress += 0.04;
+
+                        if (progress >= 1) {
+                            robot.position.set(target.x, target.y, target.z);
+                            clearInterval(moveInterval);
+
+                            document.getElementById('position').textContent = currentPosition;
+
+                            if (currentPosition < targetPosition) {
+                                setTimeout(moveStep, 300);
+                            } else {
+                                isMoving = false;
+                                checkWin();
+                            }
+                        } else {
+                            robot.position.x = startPos.x + (target.x - startPos.x) * progress;
+                            robot.position.z = startPos.z + (target.z - startPos.z) * progress;
+                            robot.position.y = startPos.y + Math.sin(progress * Math.PI) * 1.5;
+                            robot.rotation.y += 0.2;
+                        }
+                    }, 20);
+                }
+            };
+
+            moveStep();
+        }
+
+        // Check Win
+        function checkWin() {
+            if (currentPosition >= 31) {
+                setTimeout(() => {
+                    playSound('win');
+                    document.getElementById('winnerName').textContent = `${playerName} completed the journey!`;
+                    document.getElementById('winScreen').style.display = 'block';
+                }, 500);
+            } else {
+                setTimeout(() => showQuestion(), 1000);
+            }
+        }
+
+        // Return to Lobby
+        function returnToLobby() {
+            currentPosition = 0;
+            streak = 0;
+            usedQuestions = [];
+            document.getElementById('position').textContent = '0';
+            document.getElementById('lastRoll').textContent = '-';
+            document.getElementById('streak').textContent = '0';
+            document.getElementById('playerName').value = '';
+
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('winScreen').style.display = 'none';
+            document.getElementById('muteButton').style.display = 'none';
+            document.getElementById('lobby').style.display = 'block';
+
+            if (renderer) {
+                document.getElementById('gameContainer').removeChild(renderer.domElement);
+                renderer.dispose();
+            }
+
+            scene = null;
+            camera = null;
+            renderer = null;
+            robot = null;
+            dice1 = null;
+            dice2 = null;
+            positions = [];
+        }
+
+        // Window resize
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Gentle dice bobbing when not rolling
+            if (!isDiceRolling) {
+                dice1.position.y = 8 + Math.sin(Date.now() * 0.002) * 0.5;
+                dice1.rotation.y += 0.008;
+
+                if (dice2.visible) {
+                    dice2.position.y = 8 + Math.sin(Date.now() * 0.002 + Math.PI) * 0.5;
+                    dice2.rotation.y -= 0.008;
+                }
+            }
+
+            // Gentle robot animation
+            if (!isMoving && robot) {
+                robot.rotation.y = Math.sin(Date.now() * 0.0008) * 0.15;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // Focus on name input
+        document.getElementById('playerName').focus();
+
+        // Enter key to start
+        document.getElementById('playerName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                startGame();
+            }
+        });
+
+        // Keyboard shortcuts for questions
+        document.addEventListener('keypress', (e) => {
+            if (document.getElementById('questionModal').style.display === 'block') {
+                if (e.key.toLowerCase() === 'y') {
+                    answerQuestion('yes');
+                } else if (e.key.toLowerCase() === 'n') {
+                    answerQuestion('no');
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
